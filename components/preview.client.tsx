@@ -2,7 +2,7 @@
 
 import { article } from "@prisma/client";
 import Link from "next/link";
-import { displayDate, expandCategorySlug, shortenText } from "~/lib/utils";
+import { displayDate, expandCategorySlug, getArticleHref, shortenText } from "~/lib/utils";
 import CreditLink from "./credit.client";
 import styles from "~/lib/styles";
 import React, { Fragment, useEffect, useState } from "react";
@@ -83,11 +83,7 @@ export default function ArticlePreview({
 		else if (size === "small") imageSizes = "(max-width: 900px) 42vw, 16vw";
 		else if (size === "large" || isFeatured) imageSizes = "(max-width: 900px) 100vw, 40vw";
 	}
-	const href =
-		article.href ??
-		`/articles/${article.year}/${article.month}/${article.category}/${article.title.replaceAll(" ", "-").replaceAll(/[^0-9a-z\-]/gi, "")}-${
-			article.id
-		}`;
+	const href = article.href ?? getArticleHref(article);
 
 	return (
 		<div className={`article-preview ${style} ${size} ${hasArticleImage ? "" : "noimg"}`}>

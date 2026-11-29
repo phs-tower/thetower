@@ -17,12 +17,15 @@ import { PdfPageThumbnail } from "~/components/pdfspreadfallback.client";
 import { articleColumnSponsor } from "~/lib/article-column-sponsor";
 import Advertisement from "~/components/advertisement";
 import { ParsedUrlQuery } from "querystring";
+import ArticleViewTracker from "~/components/article-view-tracker.client";
+import { getArticleReadershipConfig } from "~/lib/article-readership.server";
 
 import articleStyles from "./article.module.scss";
 
 interface Props {
 	article: article;
 	mainSpread: spreads | null;
+	trackReadership: boolean;
 }
 
 interface ArticleContentProps {
@@ -65,7 +68,10 @@ export const getStaticProps: GetStaticProps<Props, Params> = async ({ params }) 
 			? await getSpreadByIssue("vanguard", processedArticle.month, processedArticle.year)
 			: null;
 
-	return { props: { article: processedArticle, mainSpread }, revalidate: 60 };
+	return {
+		props: { article: processedArticle, mainSpread, trackReadership: Boolean(processedArticle.published && getArticleReadershipConfig()) },
+		revalidate: 60,
+	};
 };
 
 export function ReturnToCategoryButton({ category }: { category: string }) {
@@ -204,7 +210,7 @@ function LegacyArticleContent({ article }: { article: article }) {
 	);
 }
 
-export default function Article({ article, mainSpread }: Props) {
+export default function Article({ article, mainSpread, trackReadership }: Props) {
 	const category = article.category;
 
 	return (
@@ -218,6 +224,7 @@ export default function Article({ article, mainSpread }: Props) {
 			{/* Category top-right */}
 			<ReturnToCategoryButton category={category} />
 
+			{trackReadership && <ArticleViewTracker articleId={article.id} />}
 			<ArticleContent article={article} />
 			<VanguardSpreadCard article={article} spread={mainSpread} />
 

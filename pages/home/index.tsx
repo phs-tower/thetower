@@ -3,23 +3,26 @@
 import { article, spreads } from "@prisma/client";
 import Head from "next/head";
 import Image from "next/image";
+import Link from "next/link";
 import { FiArrowDown } from "react-icons/fi";
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import ArticlePreview from "~/components/preview.client";
 import { getFrontpageArticles, getIdOfNewest, getRecommendedSubcategoryArticle, getSpreadsByCategory } from "~/lib/queries";
 import SubBanner from "~/components/subbanner.client";
 import { SectionContainer, VanguardContainer } from "~/components/sectioncontainer.client";
-import { getLatestArchiveIssueInfo, getTowerVolumeNumber } from "~/lib/utils";
+import { getArticleHref, getLatestArchiveIssueInfo, getTowerVolumeNumber } from "~/lib/utils";
 import { APP_STORE_URL } from "~/lib/app-links";
+import { getMostReadArticles, type RankedArticle } from "~/lib/article-readership.server";
 
 const DownloadArrow = FiArrowDown as ComponentType<{ size?: number }>;
 
 export async function getStaticProps() {
 	const latestIssue = getLatestArchiveIssueInfo();
-	const [articles, vanguardSpreads, featuredVanguardArticle] = await Promise.all([
+	const [articles, vanguardSpreads, featuredVanguardArticle, mostReadArticles] = await Promise.all([
 		getFrontpageArticles(),
 		getSpreadsByCategory("vanguard", 1, await getIdOfNewest("spreads", "vanguard"), 0),
 		getRecommendedSubcategoryArticle("vanguard", "articles"),
+		getMostReadArticles(),
 	]);
 
 	return {
@@ -27,6 +30,7 @@ export async function getStaticProps() {
 			articles,
 			vanguardSpreads,
 			featuredVanguardArticle,
+			mostReadArticles,
 			volumeLabel: latestIssue ? `Vol. ${getTowerVolumeNumber(latestIssue.year)}` : null,
 		},
 		revalidate: 60, // Regenerate once every minute
@@ -37,10 +41,11 @@ interface Props {
 	articles: { [name: string]: article[] };
 	vanguardSpreads: spreads[];
 	featuredVanguardArticle: article | null;
+	mostReadArticles: RankedArticle[];
 	volumeLabel: string | null;
 }
 
-export default function FrontPage({ articles, vanguardSpreads, featuredVanguardArticle, volumeLabel }: Props) {
+export default function FrontPage({ articles, vanguardSpreads, featuredVanguardArticle, mostReadArticles, volumeLabel }: Props) {
 	const leftBottomArticle = featuredVanguardArticle ?? articles["opinions"][1];
 	const leftTopArticleId = articles["opinions"][0]?.id ?? null;
 	const rightTopArticleId = articles["sports"][0]?.id ?? null;
@@ -320,6 +325,25 @@ export default function FrontPage({ articles, vanguardSpreads, featuredVanguardA
 					height: var(--dynamic-image-height, 16rem) !important;
 					max-height: var(--dynamic-image-height, 16rem) !important;
 				}
+				.most-read {
+					border-top: 1px solid var(--accent);
+					border-bottom: 1px solid var(--accent);
+					margin: 1.5rem 0 2rem;
+					padding: 1rem 0;
+				}
+				.most-read h2 {
+					margin: 0 0 0.75rem;
+				}
+				.most-read ol {
+					margin: 0;
+					padding-inline-start: 1.4rem;
+				}
+				.most-read li + li {
+					margin-top: 0.45rem;
+				}
+				.most-read a {
+					text-decoration: underline;
+				}
 				.mobile-issue {
 					display: none;
 				}
@@ -450,6 +474,18 @@ export default function FrontPage({ articles, vanguardSpreads, featuredVanguardA
 					))}
 				</div>
 			</div>
+			{mostReadArticles.length > 0 && (
+				<section className="most-read" aria-labelledby="most-read-heading">
+					<h2 id="most-read-heading">Most Read This Week</h2>
+					<ol>
+						{mostReadArticles.map(article => (
+							<li key={article.id}>
+								<Link href={getArticleHref(article)}>{article.title}</Link>
+							</li>
+						))}
+					</ol>
+				</section>
+			)}
 			<SectionContainer category="NEWS & FEATURES" desc="The latest stories on PHS and its community." articles={articles["news-features"]} />
 			<hr />
 			<br />

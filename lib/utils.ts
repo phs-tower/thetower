@@ -11,6 +11,11 @@ export interface ArticleData {
 	articles: article[];
 }
 
+export function getArticleHref(article: { id: number; title: string; category: string; month: number; year: number }) {
+	const slug = article.title.replaceAll(" ", "-").replaceAll(/[^0-9a-z-]/gi, "");
+	return `/articles/${article.year}/${article.month}/${article.category}/${slug}-${article.id}`;
+}
+
 export function expandCategorySlug(slug: string) {
 	const expanded = categorySlugs.get(slug);
 	if (expanded) return expanded;
