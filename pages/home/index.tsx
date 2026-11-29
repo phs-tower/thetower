@@ -3,34 +3,33 @@
 import { article, spreads } from "@prisma/client";
 import Head from "next/head";
 import Image from "next/image";
-import Link from "next/link";
 import { FiArrowDown } from "react-icons/fi";
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import ArticlePreview from "~/components/preview.client";
 import { getFrontpageArticles, getIdOfNewest, getRecommendedSubcategoryArticle, getSpreadsByCategory } from "~/lib/queries";
 import SubBanner from "~/components/subbanner.client";
 import { SectionContainer, VanguardContainer } from "~/components/sectioncontainer.client";
-import { getArticleHref, getLatestArchiveIssueInfo, getTowerVolumeNumber } from "~/lib/utils";
+import { getLatestArchiveIssueInfo, getTowerVolumeNumber } from "~/lib/utils";
 import { APP_STORE_URL } from "~/lib/app-links";
-import { getMostReadArticles, type RankedArticle } from "~/lib/article-readership.server";
+import { getLatestIssueMostRead, type RankedArticle } from "~/lib/article-readership.server";
 
 const DownloadArrow = FiArrowDown as ComponentType<{ size?: number }>;
 
 export async function getStaticProps() {
 	const latestIssue = getLatestArchiveIssueInfo();
-	const [articles, vanguardSpreads, featuredVanguardArticle, mostReadArticles] = await Promise.all([
+	const [articles, vanguardSpreads] = await Promise.all([
 		getFrontpageArticles(),
 		getSpreadsByCategory("vanguard", 1, await getIdOfNewest("spreads", "vanguard"), 0),
-		getRecommendedSubcategoryArticle("vanguard", "articles"),
-		getMostReadArticles(),
 	]);
+	const rankedArticles = await getLatestIssueMostRead(articles.featured[0]?.id ?? null);
+	const featuredVanguardArticle = rankedArticles === null ? await getRecommendedSubcategoryArticle("vanguard", "articles") : null;
 
 	return {
 		props: {
 			articles,
 			vanguardSpreads,
 			featuredVanguardArticle,
-			mostReadArticles,
+			rankedArticles,
 			volumeLabel: latestIssue ? `Vol. ${getTowerVolumeNumber(latestIssue.year)}` : null,
 		},
 		revalidate: 60, // Regenerate once every minute
@@ -41,27 +40,27 @@ interface Props {
 	articles: { [name: string]: article[] };
 	vanguardSpreads: spreads[];
 	featuredVanguardArticle: article | null;
-	mostReadArticles: RankedArticle[];
+	rankedArticles: RankedArticle[] | null;
 	volumeLabel: string | null;
 }
 
-export default function FrontPage({ articles, vanguardSpreads, featuredVanguardArticle, mostReadArticles, volumeLabel }: Props) {
-	const leftBottomArticle = featuredVanguardArticle ?? articles["opinions"][1];
-	const leftTopArticleId = articles["opinions"][0]?.id ?? null;
-	const rightTopArticleId = articles["sports"][0]?.id ?? null;
-	const rightBottomArticleId = articles["arts-entertainment"][0]?.id ?? null;
+export default function FrontPage({ articles, vanguardSpreads, featuredVanguardArticle, rankedArticles, volumeLabel }: Props) {
+	const featuredArticle = articles.featured[0];
+	const [leftTopArticle, leftBottomArticle, rightTopArticle, rightBottomArticle] = rankedArticles ?? [
+		articles.opinions[0],
+		featuredVanguardArticle ?? articles.opinions[1],
+		articles.sports[0],
+		articles["arts-entertainment"][0],
+	];
+	const leftTopArticleId = leftTopArticle?.id;
+	const rightTopArticleId = rightTopArticle?.id;
+	const rightBottomArticleId = rightBottomArticle?.id;
 	const leftTopCardRef = useRef<HTMLDivElement>(null);
 	const leftBottomCardRef = useRef<HTMLDivElement>(null);
 	const rightColumnRef = useRef<HTMLDivElement>(null);
 	const [leftBottomImageHeight, setLeftBottomImageHeight] = useState<number | null>(null);
-	const mobileHeroArticles = [
-		articles["featured"][0],
-		articles["opinions"][0],
-		leftBottomArticle,
-		articles["sports"][0],
-		articles["arts-entertainment"][0],
-	]
-		.filter((item): item is article => Boolean(item))
+	const mobileHeroArticles = [featuredArticle, leftTopArticle, leftBottomArticle, rightTopArticle, rightBottomArticle]
+		.filter((item): item is RankedArticle => Boolean(item))
 		.filter((item, index, list) => list.findIndex(candidate => candidate.id === item.id) === index);
 
 	useEffect(() => {
@@ -325,25 +324,6 @@ export default function FrontPage({ articles, vanguardSpreads, featuredVanguardA
 					height: var(--dynamic-image-height, 16rem) !important;
 					max-height: var(--dynamic-image-height, 16rem) !important;
 				}
-				.most-read {
-					border-top: 1px solid var(--accent);
-					border-bottom: 1px solid var(--accent);
-					margin: 1.5rem 0 2rem;
-					padding: 1rem 0;
-				}
-				.most-read h2 {
-					margin: 0 0 0.75rem;
-				}
-				.most-read ol {
-					margin: 0;
-					padding-inline-start: 1.4rem;
-				}
-				.most-read li + li {
-					margin-top: 0.45rem;
-				}
-				.most-read a {
-					text-decoration: underline;
-				}
 				.mobile-issue {
 					display: none;
 				}
@@ -423,8 +403,8 @@ export default function FrontPage({ articles, vanguardSpreads, featuredVanguardA
 				<div className="triple home-hero">
 					<div className="hero-side hero-left-column">
 						<div className="hero-card" ref={leftTopCardRef}>
-							<hr />
-							{articles["opinions"][0] && <ArticlePreview article={articles["opinions"][0]} style="box" size="large" fit="cover" />}
+							{leftTopArticle && <hr />}
+							{leftTopArticle && <ArticlePreview article={leftTopArticle} style="box" size="large" fit="cover" />}
 						</div>
 						<div
 							className="hero-card hero-card-dynamic"
@@ -441,51 +421,37 @@ export default function FrontPage({ articles, vanguardSpreads, featuredVanguardA
 					<div className="hero-center">
 						{volumeLabel ? <div className="hero-issue">{volumeLabel}</div> : null}
 						<div className="hero-featured">
-							{articles["featured"][0] && (
-								<ArticlePreview article={articles["featured"][0]} style="box" size="featured" showPreviewText previewTextBelowImage />
+							{featuredArticle && (
+								<ArticlePreview article={featuredArticle} style="box" size="featured" showPreviewText previewTextBelowImage />
 							)}
 						</div>
 					</div>
 					<div className="hero-side hero-right-column" ref={rightColumnRef}>
 						<div className="hero-card">
-							<hr />
-							{articles["sports"][0] && <ArticlePreview article={articles["sports"][0]} style="box" size="large" fit="cover" />}
+							{rightTopArticle && <hr />}
+							{rightTopArticle && <ArticlePreview article={rightTopArticle} style="box" size="large" fit="cover" />}
 						</div>
 						<div className="hero-card">
-							{articles["arts-entertainment"][0] && (
-								<ArticlePreview article={articles["arts-entertainment"][0]} style="box" size="large" fit="cover" />
-							)}
+							{rightBottomArticle && <ArticlePreview article={rightBottomArticle} style="box" size="large" fit="cover" />}
 						</div>
 					</div>
 				</div>
 
 				<div className="one home-mobile-list">
 					{volumeLabel ? <div className="mobile-issue">{volumeLabel}</div> : null}
-					{mobileHeroArticles.map((article, index) => (
-						<div key={article.id} className={index === 0 ? "mobile-featured" : undefined}>
+					{mobileHeroArticles.map(article => (
+						<div key={article.id} className={article.id === featuredArticle?.id ? "mobile-featured" : undefined}>
 							<ArticlePreview
 								article={article}
 								style="box"
 								size="large"
 								fit="cover"
-								eyebrow={index === 0 ? "Recommended" : undefined}
+								eyebrow={article.id === featuredArticle?.id ? "Recommended" : undefined}
 							/>
 						</div>
 					))}
 				</div>
 			</div>
-			{mostReadArticles.length > 0 && (
-				<section className="most-read" aria-labelledby="most-read-heading">
-					<h2 id="most-read-heading">Most Read This Week</h2>
-					<ol>
-						{mostReadArticles.map(article => (
-							<li key={article.id}>
-								<Link href={getArticleHref(article)}>{article.title}</Link>
-							</li>
-						))}
-					</ol>
-				</section>
-			)}
 			<SectionContainer category="NEWS & FEATURES" desc="The latest stories on PHS and its community." articles={articles["news-features"]} />
 			<hr />
 			<br />

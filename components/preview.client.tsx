@@ -10,8 +10,11 @@ import Image from "next/image";
 
 export type PreviewArticle = article & { href?: string };
 
+type PreviewCardArticle = Pick<article, "id" | "title" | "category" | "month" | "year" | "img" | "authors"> &
+	Partial<Pick<article, "content">> & { href?: string };
+
 interface Props {
-	article: PreviewArticle;
+	article: PreviewCardArticle;
 	category?: boolean;
 	style?: "box" | "row";
 	size?: "small" | "medium" | "large" | "featured" | "category-list";
