@@ -21,17 +21,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { ClueDialog, GridEditor, type PeerCursor } from "~/components/admin/CrosswordParts";
 import { consoleSupabase } from "~/lib/console/supabase";
-import {
-	BLACK,
-	buildCluesJson,
-	clueKey,
-	computeEntries,
-	isBlack,
-	MAX_SIZE,
-	MIN_SIZE,
-	orphanCells,
-	type Dir,
-} from "~/lib/console/crossword-grid";
+import { BLACK, buildCluesJson, clueKey, computeEntries, isBlack, MAX_SIZE, MIN_SIZE, orphanCells, type Dir } from "~/lib/console/crossword-grid";
 import {
 	cellKey,
 	clampSize,
@@ -713,7 +703,9 @@ export default function CrosswordRoomPage() {
 				{step === "size" && (
 					<div className="ta-card ta-stack" style={{ maxWidth: "34rem" }}>
 						<b>How big is the puzzle?</b>
-						<p className="ta-muted ta-small">Resizing changes it for everyone in the room. Squares outside a smaller grid come back if you grow it again.</p>
+						<p className="ta-muted ta-small">
+							Resizing changes it for everyone in the room. Squares outside a smaller grid come back if you grow it again.
+						</p>
 						<div className="ta-row">
 							<label style={{ margin: 0, maxWidth: "7rem" }}>
 								Rows
@@ -848,7 +840,10 @@ export default function CrosswordRoomPage() {
 								<div className="ta-card ta-stack">
 									<b>Publish</b>
 									<p className="ta-muted ta-small" style={{ margin: 0 }}>
-										Signed in as {editorEmail}. {crosswordId ? "This room publishes to an existing archive entry." : "This will add a new entry to the crossword archive."}
+										Signed in as {editorEmail}.{" "}
+										{crosswordId
+											? "This room publishes to an existing archive entry."
+											: "This will add a new entry to the crossword archive."}
 									</p>
 									<div>
 										<button className="ta-btn ta-btn-primary" onClick={() => void publish()} disabled={publishing || !gridReady}>

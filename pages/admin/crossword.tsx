@@ -446,9 +446,9 @@ function CrosswordEditor() {
 						<b>Build it with someone else</b>
 						<p className="ta-muted ta-small" style={{ margin: 0 }}>
 							Opens a copy of this puzzle at a private link. Anyone who has the link can edit the grid and the clues with you, live,
-							without a console account. Nothing on the link can reach anything else in the console, and only an editor can publish
-							the result to the archive. Treat the link like the puzzle itself: whoever receives it can change it, so close the room
-							when you are done.
+							without a console account. Nothing on the link can reach anything else in the console, and only an editor can publish the
+							result to the archive. Treat the link like the puzzle itself: whoever receives it can change it, so close the room when
+							you are done.
 						</p>
 						<div>
 							<button className="ta-btn" onClick={() => void openSharedRoom()} disabled={roomBusy}>

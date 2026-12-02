@@ -30,10 +30,12 @@ Dashboard → SQL Editor → paste & run each file in `supabase/migrations/`:
 | 17 | `20261117000004_ascent_set_text.sql` | `ascent_set_text` for the word list's "Reword": changes a prompt's question on the bank prompt and every copy that hasn't opened. Copy into the app repo's `supabase/ascent.sql` |
 | 18 | `20261126000001_ascent_test_week.sql` | The Ascent's test week (Mon 2099-01-05 to Sun 2099-01-11): `ascent_schedule_test` schedules unpublished copies there for the console's "Test week" tab, and `ascent_bank`'s `last_ran` counts published copies only (already applied to the live project). Copy into the app repo's `supabase/ascent.sql` |
 
-Then, for The Ascent's bank, run each file in `supabase/seed/ascent-bank/`
-(109 prompts with word lists; any already in the bank are skipped), then
-press **Fill missing Wikipedia counts** on the console's Ascent → Bank tab. To
-add more, edit the lists in `generate.py` there and re-run it.
+Then, for The Ascent's bank, generate the seed files with
+`python3 supabase/seed/ascent-bank/generate.py` (they are not committed) and
+run each `NN-<family>.sql` it writes (109 prompts with word lists; any already
+in the bank are skipped), then press **Fill missing Wikipedia counts** on the
+console's Ascent → Bank tab. To add more, edit the lists in `generate.py` and
+re-run it.
 
 All are idempotent — safe to re-run. **Note:** `is_editor()` is SECURITY
 DEFINER (not invoker as the original brief sketched): a policy on `editor`

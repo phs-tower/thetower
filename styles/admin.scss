@@ -1561,14 +1561,6 @@ input.ta-live-num {
 	align-items: center;
 }
 
-.ta-gc-head h2 {
-	font-size: 1.5rem;
-}
-
-.ta-gc-status {
-	margin: 0;
-}
-
 .ta-card.ta-gc-section {
 	padding: 0.85rem;
 
@@ -1589,66 +1581,6 @@ input.ta-live-num {
 		h3 {
 			margin: 0;
 		}
-	}
-}
-
-.ta-gc-score {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 0.6rem;
-}
-
-.ta-gc-score-side {
-	text-align: center;
-	border: 1px solid $rule;
-	border-radius: 0.4rem;
-	padding: 0.5rem;
-}
-
-.ta-gc-score-name {
-	@include label-caps;
-	color: $navy;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.ta-gc-score-num {
-	font-family: var(--font-sans), sans-serif;
-	font-size: 3rem;
-	line-height: 1.1;
-	font-variant-numeric: tabular-nums;
-	color: $navy;
-}
-
-.ta-gc-score-fix {
-	display: flex;
-	gap: 0.4rem;
-	justify-content: center;
-
-	.ta-btn {
-		min-height: 44px;
-		min-width: 3.2rem;
-	}
-}
-
-/* The strip the app draws, in the console's words. */
-.ta-gc-strip {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.35rem 0.9rem;
-	padding: 0.55rem 0.7rem;
-	margin-bottom: 0.75rem;
-	background: $navy;
-	color: #fff;
-	border-radius: 0.3rem;
-	font-family: var(--font-sans), sans-serif;
-	font-variant-numeric: tabular-nums;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-
-	span {
-		color: #fff;
 	}
 }
 
@@ -1838,10 +1770,6 @@ input.ta-live-num {
 .ta-root label.ta-gc-small-field {
 	width: 7rem;
 	margin: 0;
-}
-
-.ta-gc-submit {
-	margin-top: 0.5rem;
 }
 
 .ta-btn.ta-gc-post {

@@ -171,8 +171,6 @@ export function localToday(now: Date = new Date()): string {
 	return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
-export const WEEKDAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-
 export function dayLabel(iso: string): string {
 	const d = parseDay(iso);
 	const name = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()];

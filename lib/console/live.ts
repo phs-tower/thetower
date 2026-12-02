@@ -421,10 +421,6 @@ export type BroadcastStatus = "scheduled" | "live" | "ended" | "canceled";
  *  "scheduled" by the app rather than risk claiming a game is on the air. */
 export const STATUSES: BroadcastStatus[] = ["scheduled", "live", "ended", "canceled"];
 
-export function isStatus(value: string): value is BroadcastStatus {
-	return (STATUSES as string[]).includes(value);
-}
-
 /** Which of the three groups on the game board a row belongs in. "Recent" is
  *  ended and canceled games from the last 21 days; older ones stay in the
  *  table but out of the way. */
